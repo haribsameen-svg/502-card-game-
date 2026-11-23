@@ -1,7 +1,7 @@
 #include<iostream>
 #include<windows.h>
 #include<cstdlib>
-#inckude<ctime>
+#include<ctime>
 #include<cmath>
 using namespace std;
 
