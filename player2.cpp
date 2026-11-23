@@ -195,3 +195,20 @@ getline(cin, enter);
 
 }
 //
+void showScoreboard(string names[], int colors[], int totals[], int handSize[], int roundNumber, int currentPlayer){
+
+cout<<setfill('=')<<setw(50)<<"="<<setfill(' ')<<endl;
+cout<<setw(16)<<"502 CARD GAME"<<setw(31)<<"ROUND "<<roundNumber<<endl;
+cout<<setfill('=')<<setw(50)<<"="<<setfill(' ')<<endl;
+cout<<"   "<<left<<setw(15)<<"Player"<<right<<setw(6)<<"Total"<<setw(14)<<"Cards in hand"<<endl;
+for(int i=0; i<PLAYERS; i++){
+    setColor(colors[i], BLACK);   
+    if(currentPlayer == i) cout<<">> ";
+    else cout<<"   ";
+    cout<<left<<setw(15)<<names[i]<<right;
+    setColor(WHITE, BLACK); 
+    cout<<setw(6)<<totals[i]<<setw(14)<<handSize[i]<<endl;
+}
+
+cout<<setfill('-')<<setw(50)<<"-"<<setfill(' ')<<endl;
+}
