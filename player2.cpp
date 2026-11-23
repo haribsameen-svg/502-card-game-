@@ -63,22 +63,71 @@ winnerScore);
 
 int main()
 {
-cout<<"This is a placeholder for the main function."<<endl;
-readChoice(1, 5);
+    int choice;
+    cout<<setw(47)<<setfill('=')<<"="<<setfill(' ')<<endl;
+    cout<<setw(37)<<"WELCOME TO 502 CARD GAME"<<endl;
+    cout<<setw(47)<<setfill('=')<<"="<<setfill(' ')<<endl;
+    cout<<endl<<setw(29)<<"MAIN MENU"<<endl;
+    cout<<setw(47)<<setfill('-')<<"-"<<setfill(' ')<<endl;
+    cout<<"1.  Start Game"<<endl;
+    cout<<"2.  Show Instructions"<<endl;
+    cout<<"3.  View Leaderboard"<<endl;
+    cout<<"4.  Exit"<<endl;
+    cout<<setw(47)<<setfill('-')<<"-"<<setfill(' ')<<endl<<endl;
+    readChoice(1, 4);
+
+
+
+
+
 
 return 0; }
 int readChoice(int low, int high)
 {
-    int choice;
+    string choice;
+    int numChoice;
     do
     {
-        cout << "Enter a number between " << low << " and " << high << ": ";
-        cin>>choice;
-        cin.clear();
-        cin.ignore(1000, '\n');  // Skip up to 1000 bad characters
-
-
-    } while (choice < low || choice > high);
-return choice;
+        cout << "Enter your choice (" << low << "-" << high << "): ";
+        getline(cin, choice);
+        bool is_integer = 0;
+        for(int i=0; i<choice.length(); i++){
+             if(choice[i]<=57 && choice[i]>=48){
+                is_integer = 1; 
+                continue;
+                }
+            else{
+             is_integer = 0;
+             break;
+            }     
+        }
+        
+        if ((is_integer == 0 )){
+            cout << "Invalid input. Please enter a number between " << low << " and " << high << "." << endl;
+        }
+        else{
+            if (choice.length() == 1){
+                numChoice = choice[0] - '0';
+            }
+            else if(choice.length() == 2){
+                int tenth, ones;
+                ones = static_cast<int>(choice[1]);
+                int one_ch = ones - '0';
+                numChoice = choice[0] - '0';
+                numChoice = numChoice * 10 + one_ch ;
+            }
+            else{
+                cout << "Invalid choice. Please enter a number between " << low << " and " << high << "." << endl;
+                continue;
+            }
+            if (numChoice < low || numChoice > high)
+            {
+                cout << "Invalid choice. Please enter a number between " << low << " and " << high << "." << endl;
+                continue;
+            }
+            return numChoice;
+        }
+        
+    } while (true);
 }
 
