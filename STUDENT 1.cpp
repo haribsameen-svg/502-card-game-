@@ -38,7 +38,8 @@ using namespace std;
 int main()
 {
 	srand(time(0));
-	
+    int deckSize = 0;
+
 	return 0;
 }
 
@@ -66,10 +67,13 @@ int main()
         return 5;
 	}
 	
-	void shuffleDeck(int deck[], int deckSize);         //Function # 3 ; shuffleDeck
+	void shuffleDeck(int deck[], int deckSize)         //Function # 3 ; shuffleDeck
 	{
-		for(i = deckSize-1 ; i>0 ; i--)
+		for(int i = deckSize-1 ; i>0 ; i--)
 		{
-			
+			int j = rand() % (i + 1);
+			int temp = deck[i];
+			deck[i] = deck[j];
+			deck[j] = temp;
 		}
 	}
