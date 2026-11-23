@@ -1,4 +1,5 @@
 #include<iostream>
+#include <windows.h> // Provides Windows console color controls.
 #include<iomanip>
 #include<cmath>
 #include<cstdlib>
@@ -26,10 +27,16 @@ const int BLUE = 9, CYAN = 11, MAGENTA = 13, YELLOW = 14, BRIGHT_WHITE = 15;
 //COMMON FUNCTIONS (used by both players and the main game)
 
 // Change the text and background colour of the console
-void setColor(int textColor, int bgColor);
-// Clear the console screen
-void clearScreen();
-// Return the suit: 0 = Spades, 1 = Hearts, 2 = Diamonds, 3 = Clubs
+// Set the console text and background colors using Windows color numbers 0-15.
+void setColor(int textColor, int bgColor) {
+    HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE); // Get the active console.
+    SetConsoleTextAttribute(console, (bgColor << 4) | textColor); // Apply colors.
+}
+// Clear the console window using the Windows CLS command.
+void clearScreen() {
+    system("CLS");
+}
+
 int getSuit(int card);
 // Return the value of a card: 0 = Ace, 1 = Two ... 12 = King
 int getValue(int card);
@@ -74,14 +81,20 @@ int main()
     cout<<"3.  View Leaderboard"<<endl;
     cout<<"4.  Exit"<<endl;
     cout<<setw(47)<<setfill('-')<<"-"<<setfill(' ')<<endl<<endl;
-    readChoice(1, 4);
-
-
-
-
+    choice = readChoice(1, 4);
+    switch(choice){
+        case 2:
+        showInstructions();
+        break;
+        default:
+        cout<<"wrong just for testing";
+        break;
+    }
 
 
 return 0; }
+
+//read Choice
 int readChoice(int low, int high)
 {
     string choice;
@@ -130,4 +143,54 @@ int readChoice(int low, int high)
         
     } while (true);
 }
+// Show instructions
+void showInstructions(){
+    clearScreen();
+cout<<setw(45)<<setfill('-')<<"-"<<setfill(' ')<<endl;
+cout<<setw(29)<<"INSTRUCTIONS"<<endl;
+cout<<setw(45)<<setfill('-')<<"-"<<setfill(' ')<<endl;
 
+setColor(LIGHT_RED, BLACK);   
+cout<<"1. ";              
+setColor(WHITE, BLACK);       
+cout<< "Each player gets 7 cards. Empty your hand to win. "<<endl; 
+setColor(LIGHT_RED, BLACK);   
+cout<<"2. ";              
+setColor(WHITE, BLACK);       
+cout<<"Match the top card by suit or value, or press 0 to draw."<<endl; 
+setColor(LIGHT_RED, BLACK);   
+cout<<"3. ";              
+setColor(WHITE, BLACK);       
+cout<<"J  : play on any card and choose the next suit."<<endl; 
+setColor(LIGHT_RED, BLACK);   
+cout<<"4. ";              
+setColor(WHITE, BLACK);       
+cout<<"2  : next player draws 2 (answer with a 2)."<<endl;  
+setColor(LIGHT_RED, BLACK);   
+cout<<"5. ";              
+setColor(WHITE, BLACK);       
+cout<<"A"<<"S"<<" : next player draws 5 (answer with any Ace)."<<endl;  
+setColor(LIGHT_RED, BLACK);   
+cout<<"6. ";              
+setColor(WHITE, BLACK);       
+cout<<"8  : next player is skipped (answer with an 8)."<<endl;  
+setColor(LIGHT_RED, BLACK);   
+cout<<"7. ";              
+setColor(WHITE, BLACK);       
+cout<<"7";
+setColor(LIGHT_RED, BLACK);
+cout<<"H";
+setColor(WHITE, BLACK);
+cout<<" : play it and you win the round at once!"<<endl;
+setColor(LIGHT_RED, BLACK);   
+cout<<"8. ";              
+setColor(WHITE, BLACK);       
+cout<<"Cards left in your hand are added to your total."<<endl;   
+cout<<"9. Reach 502 points and you lose the game."<< endl;
+
+cout<<setw(45)<<setfill('-')<< "-"<<setfill(' ')<<endl;
+cout<<"(Press Enter to return to the Main Menu...)";
+string enter;
+getline(cin, enter);
+
+}
