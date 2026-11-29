@@ -49,8 +49,7 @@ int readChoice(int low, int high);
 // Show the rules of the game
 void showInstructions();
 // Read the names and colours of both players
-void setupPlayers(string names[], int colors[],
-bool isComputer[], bool vsComputer);
+void setupPlayers(string names[], int colors[], bool isComputer[], bool vsComputer);
 // Show the round number, totals and card counts
 void showScoreboard(string names[], int
 colors[], int totals[], int handSize[], int
@@ -76,13 +75,49 @@ int main()
     cout<<setw(47)<<setfill('=')<<"="<<setfill(' ')<<endl;
     cout<<endl<<setw(29)<<"MAIN MENU"<<endl;
     cout<<setw(47)<<setfill('-')<<"-"<<setfill(' ')<<endl;
-    cout<<"1.  Start Game"<<endl;
-    cout<<"2.  Show Instructions"<<endl;
-    cout<<"3.  View Leaderboard"<<endl;
-    cout<<"4.  Exit"<<endl;
+    setColor(LIGHT_RED, BLACK);
+    cout<<"1."  ;
+    setColor(WHITE, BLACK);
+    cout<< " Start Game"<<endl;
+    setColor(LIGHT_RED, BLACK);
+    cout<<"2."  ;
+    setColor(WHITE, BLACK);
+    cout<< " Show Instructions"<<endl;
+    setColor(LIGHT_RED, BLACK);
+    cout<<"3."  ;
+    setColor(WHITE, BLACK);
+    cout<< " View Leaderboard"<<endl;
+    setColor(LIGHT_RED, BLACK);
+    cout<<"4."  ;
+    setColor(WHITE, BLACK);
+    cout<< " Exit"<<endl;
     cout<<setw(47)<<setfill('-')<<"-"<<setfill(' ')<<endl<<endl;
     choice = readChoice(1, 4);
+
     switch(choice){
+        case 1:
+        int game_choice;
+        clearScreen();
+        // Start the game
+        cout<<setw(30)<<"START NEW GAME"<<endl;
+        cout<<setw(47)<<setfill('-')<<"-"<<setfill(' ')<<endl;
+        setColor(LIGHT_RED, BLACK);
+        cout<<"1. ";
+        setColor(WHITE, BLACK);
+        cout<<" Vs Player   (2 people share this computer)"<<endl;
+        setColor(LIGHT_RED, BLACK);
+        cout<<"2. ";
+        setColor(WHITE, BLACK);
+        cout<<" Vs Computer (you against the computer)"<<endl<<endl;
+        game_choice = readChoice(1, 2);
+        cout<<endl;
+
+        break;
+
+
+
+
+
         case 2:
         showInstructions();
         break;
@@ -211,4 +246,77 @@ for(int i=0; i<PLAYERS; i++){
 }
 
 cout<<setfill('-')<<setw(50)<<"-"<<setfill(' ')<<endl;
+}
+
+//Set up Players
+void setupPlayers(string names[], int colors[], bool isComputer[], bool vsComputer){
+    /*const int BLUE = 9, CYAN = 11, MAGENTA = 13, YELLOW = 14,*/
+    int colorValues[4] = {9, 11, 13, 14};
+for(int i = 0; i<2; i++){
+    if(vsComputer && i==1){
+        names[i] = "Computer";
+        isComputer[i] = true;
+        // Computer's color is the first one that user does not choose that is from blue to yellow
+        for(int j=colorValues[0]; j<=colorValues[3]; j++){
+            bool colorTaken = false;
+            for(int k=0; k<i; k++){
+                if(colors[k] == j){
+                    colorTaken = true;
+                    break;
+                }
+            }
+            if(!colorTaken){
+                colors[i] = j;
+                break;
+            }
+        }
+        setColor(GREY, BLACK);
+        cout<<"Player 2 is set as Computer."<<endl;
+        setColor(WHITE, BLACK);
+        continue;
+    }
+    else{
+        isComputer[i] = false;
+    }
+    cout<<"Enter name for Player "<<i+1<<" (one word): ";
+    bool validName = true;
+    do{
+        validName = true; // to reuse the loop if name is invalid
+        getline(cin, names[i]);
+        if(names[i].length() == 0){
+            validName = false;
+            cout<<"Name cannot be empty. Please enter a valid name: ";
+            continue;
+        }
+        string copyname = names[i];
+        for(int k=0; k<copyname.length(); k++){
+        if(copyname[k] == ' ') {
+            validName = false;
+            cout<<"Name cannot contain spaces. Please enter a valid name: ";
+            continue;
+        }
+    }
+    
+    }while(!validName);
+    //if name is empty or has spaces, ask again
+    
+
+
+
+    // string colorChoices[4] = {"BLUE", "CYAN", "MAGENTA", "YELLOW"};
+    cout<<"Choose a colour for "<<names[i]<<":"<<endl;
+    setColor(BLUE, BLACK);
+    cout<<"1. Blue  "; 
+    setColor(CYAN, BLACK);
+    cout<<"2. Cyan  ";
+    setColor(MAGENTA, BLACK);
+    cout<<"3. Magenta  ";
+    setColor(YELLOW, BLACK);
+    cout<<"4. Yellow  "<<endl;
+    setColor(WHITE, BLACK);
+    int color_choice = readChoice(1, 4);
+    cout<<endl;
+    colors[i] = colorValues[color_choice - 1];
+} 
+
 }
