@@ -74,7 +74,15 @@ int main() {
     // saveWinner("Harib", 100); 
     // showLeaderboard();
     
-    showTopCard(22, 18, 0, false, NO_DEMAND);   // 9C
+    // showTopCard(22, 18, 0, false, NO_DEMAND);   
+
+int hand[23];
+bool legal[23];
+for (int i = 0; i < 23; i++) {
+    hand[i] = i;              // cards 0, 1, 2 ... (AS, 2S, 3S ...)
+    legal[i] = (i % 2 == 0);  // every other card green
+}
+printHand(hand, 0, legal) ;   // ← change this number for each test
     
     return 0;
 }
@@ -406,7 +414,52 @@ cout<<endl;
 
 //6th printHand
 void printHand(int hand[], int handSize, bool legal[]) {
-    // your code
+   for(int start = 0; start < handSize; start+=10 ){
+int end;
+end = start + 10;
+if(end>handSize){
+    end = handSize;
+} 
+for(int i=start; i<end; i++){
+ if (legal[i] == 1) setColor(LIGHT_GREEN,BLACK);
+ else setColor(GREY, BLACK);
+ cout<<"+-----+";
+ cout<<" ";
+ setColor(WHITE, BLACK);
+}
+cout<<endl;
+for(int i=start; i<end; i++){
+ if (legal[i] == 1) setColor(LIGHT_GREEN,BLACK);
+ else setColor(GREY, BLACK);
+    cout<<"| ";
+    printValue(hand[i]);
+    //const int SPADES = 0, HEARTS = 1, DIAMONDS = 2, CLUBS = 3; // suits
+    if(hand[i] / 13 == 1 || hand[i] / 13 == 2) setColor(LIGHT_RED, BLACK);
+    printSuit(hand[i]);
+    if (legal[i] == 1) setColor(LIGHT_GREEN,BLACK);
+    else setColor(GREY, BLACK);
+    printPadding(hand[i]);
+    cout<<" ";
+    setColor(WHITE, BLACK);
+ }
+ cout<<endl;
+ for(int i=start; i<end; i++){
+     if (legal[i] == 1) setColor(LIGHT_GREEN,BLACK);
+     else setColor(GREY, BLACK);
+     cout<<"+-----+";
+     cout<<" ";
+     setColor(WHITE, BLACK);
+ }
+ cout<<endl;
+ for(int i=start; i<end; i++){
+     cout<<"  ["<<i + 1<<"]";
+     if(i + 1 >= 10) cout<<"  "; // just did it for good spacing.
+     else
+     cout<<"   ";
+ }
+ cout<<endl;
+} 
+   
 }
 //7th showLeaderboard
 void showLeaderboard() {
