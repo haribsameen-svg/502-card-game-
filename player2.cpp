@@ -36,12 +36,13 @@ void setColor(int textColor, int bgColor) {
 void clearScreen() {
     system("CLS");
 }
-
 int getSuit(int card);
 // Return the value of a card: 0 = Ace, 1 = Two ... 12 = King
 int getValue(int card);
 
 
+//helper functions.
+bool checkName(string name); //helper funciton
 //Player 2 functions (used by the main game)
 
 // Read a number between low and high (ask again if wrong)
@@ -129,7 +130,7 @@ int main()
 
 return 0; }
 
-//read Choice
+//1st read Choice
 int readChoice(int low, int high)
 {
     string choice;
@@ -158,7 +159,7 @@ int readChoice(int low, int high)
                 numChoice = choice[0] - '0';
             }
             else if(choice.length() == 2){
-                int tenth, ones;
+                int ones;
                 ones = static_cast<int>(choice[1]);
                 int one_ch = ones - '0';
                 numChoice = choice[0] - '0';
@@ -178,7 +179,7 @@ int readChoice(int low, int high)
         
     } while (true);
 }
-// Show instructions
+//2nd Show instructions
 void showInstructions(){
     clearScreen();
 cout<<setw(45)<<setfill('-')<<"-"<<setfill(' ')<<endl;
@@ -227,9 +228,8 @@ cout<<setw(45)<<setfill('-')<< "-"<<setfill(' ')<<endl;
 cout<<"(Press Enter to return to the Main Menu...)";
 string enter;
 getline(cin, enter);
-
 }
-//
+//3rd Function showScoreboard 
 void showScoreboard(string names[], int colors[], int totals[], int handSize[], int roundNumber, int currentPlayer){
 
 cout<<setfill('=')<<setw(50)<<"="<<setfill(' ')<<endl;
@@ -244,7 +244,6 @@ for(int i=0; i<PLAYERS; i++){
     setColor(WHITE, BLACK); 
     cout<<setw(6)<<totals[i]<<setw(14)<<handSize[i]<<endl;
 }
-
 cout<<setfill('-')<<setw(50)<<"-"<<setfill(' ')<<endl;
 }
 
@@ -300,9 +299,6 @@ for(int i = 0; i<2; i++){
     }while(!validName);
     //if name is empty or has spaces, ask again
     
-
-
-
     // string colorChoices[4] = {"BLUE", "CYAN", "MAGENTA", "YELLOW"};
     cout<<"Choose a colour for "<<names[i]<<":"<<endl;
     setColor(BLUE, BLACK);
@@ -319,4 +315,20 @@ for(int i = 0; i<2; i++){
     colors[i] = colorValues[color_choice - 1];
 } 
 
+}
+//helper funcitons 
+//1
+bool checkName(string name){
+//no space and no empty name is only correct.
+bool isname = 0;
+for(int i=0;  i<name.length(); i++){
+    if(name[i] == ' '){
+        isname = 0;
+        break;
+    }
+    else{
+        isname = 1;
+    }
+}
+return isname;   
 }
