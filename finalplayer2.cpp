@@ -391,7 +391,9 @@ void showTopCard(int topCard, int deckSize, int pendingDraw, bool pendingSkip, i
     cout<<setw(32)<<" "<<"+-----+"<<endl;
     cout<<setw(32)<<" "<<"| ";
     printValue(topCard);
+    if(topCard / 13 == 1 || topCard / 13 == 2) setColor(LIGHT_RED, BLACK);
     printSuit(topCard);
+    setColor(WHITE, BLACK);
     printPadding(topCard);
     cout<<endl;
     cout<<setw(32)<<" "<<"+-----+"<<endl;
@@ -433,8 +435,7 @@ for(int i=start; i<end; i++){
  else setColor(GREY, BLACK);
     cout<<"| ";
     printValue(hand[i]);
-    //const int SPADES = 0, HEARTS = 1, DIAMONDS = 2, CLUBS = 3; // suits
-    if(hand[i] / 13 == 1 || hand[i] / 13 == 2) setColor(LIGHT_RED, BLACK);
+    if(hand[i] / 13 == HEARTS || hand[i] / 13 == DIAMONDS) setColor(LIGHT_RED, BLACK);
     printSuit(hand[i]);
     if (legal[i] == 1) setColor(LIGHT_GREEN,BLACK);
     else setColor(GREY, BLACK);
