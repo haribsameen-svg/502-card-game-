@@ -31,19 +31,24 @@ using namespace std;
 		return card%13;
 	}
 	
-	void createDeck(int Deck[], int &deckSize);    //Funcyion # 1 Prototype
-	int getCardPoints(int card);                   //Function # 2 Prototype
+	void createDeck(int Deck[], int &deckSize);    //Function # 1 Prototype
+	int getCardPoints(int card);                   //Function # 6 Prototype
 	void shuffleDeck(int deck[], int deckSize);    //Function # 3 Prototype
+	int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize);    //Function #3 Prototype
 	
+	// main() starts from here ;
 int main()
 {
 	srand(time(0));
     int deckSize = 0;
+    
 
 	return 0;
 }
-
-    void createDeck(int deck[], int &deckSize)     //Function # 1 ; createDeck
+    // main() function has ended
+    
+                //Function # 1 ; createDeck
+    void createDeck(int deck[], int &deckSize)    
     {
     	for(int i=0 ; i<DECK_SIZE ; i++)
     	{
@@ -52,7 +57,8 @@ int main()
 		deckSize = DECK_SIZE;
 	}
 	
-	int getCardPoints(int card)                     //Function # 2 ; getCardPoints
+	            //Function # 6; getCardPoints
+	int getCardPoints(int card)                    
 	{
 		int value = getValue(card);
 		if (card == SEVEN_OF_HEARTS || card == ACE_OF_SPADES)
@@ -67,7 +73,8 @@ int main()
         return 5;
 	}
 	
-	void shuffleDeck(int deck[], int deckSize)         //Function # 3 ; shuffleDeck
+	                //Function # 2 ; shuffleDeck
+	void shuffleDeck(int deck[], int deckSize)         
 	{
 		for(int i = deckSize-1 ; i>0 ; i--)
 		{
@@ -77,3 +84,27 @@ int main()
 			deck[j] = temp;
 		}
 	}
+	
+	                    //Function # 3 Prototype
+	int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize)    
+	{
+		if(deckSize==0 && discardSize>1)
+		{
+			int top_c = discardPile[discardSize-1]; 
+			for(int i=0 ; i<discardSize-1 ; i++)
+			{
+				deck[deckSize] = discardPile[i];
+				deckSize++;
+			}
+			discardPile[0] = top_c;
+			discardSize = 1;
+            shuffleDeck(deck, deckSize);
+		}
+		if(deckSize==0)
+		{
+			return -1;
+		}
+		deckSize -= 1;
+		return deck[deckSize];	
+	}
+	
