@@ -50,6 +50,10 @@ int getValue(int card) {
 // ===================== 4. PROTOTYPES =====================
 // --- My helper functions ---
 bool checkName(string name);
+string suitName(int suit);
+void printPadding(int card);
+void printSuit(int card);
+void printValue(int card);
 
 // --- Student 2 functions (copy exactly from Section 6) ---
 int readChoice(int low, int high);
@@ -65,6 +69,20 @@ void saveWinner(string winnerName, int winnerScore);
 int main() {
     // Make test data here and call ONE function at a time to test it.
     // Sir will replace this main with his own.
+
+    //testing
+    // saveWinner("Harib", 100); 
+    // showLeaderboard();
+    
+    // showTopCard(22, 18, 0, false, NO_DEMAND);   
+
+int hand[23];
+bool legal[23];
+for (int i = 0; i < 23; i++) {
+    hand[i] = i;              // cards 0, 1, 2 ... (AS, 2S, 3S ...)
+    legal[i] = (i % 2 == 0);  // every other card green
+}
+printHand(hand, 0, legal) ;   // ← change this number for each test
     
     return 0;
 }
@@ -83,6 +101,56 @@ for(int i=0;  i<name.length(); i++){
     }
 }
 return isname;   
+}
+
+string suitName(int suit){
+if(suit == SPADES){
+    return "Spade";
+}
+else if(suit == HEARTS){
+    return "Heart";
+}
+else if(suit == DIAMONDS){
+    return "Diamond";
+}
+else{
+    return "Club";
+}
+}
+
+void printValue(int card) {
+    int value = getValue(card);
+
+    if (value == 0)
+        cout << "A"; // Value 0 represents an Ace.
+    else if (value == 10)
+        cout << "J"; // Value 10 represents a Jack.
+    else if (value == 11)
+        cout << "Q"; // Value 11 represents a Queen.
+    else if (value == 12)
+        cout << "K"; // Value 12 represents a King.
+    else
+        cout << value + 1; // Number cards are stored one lower than their face.
+}
+void printSuit(int card) {
+    int suit = getSuit(card);
+
+    if (suit == SPADES)
+        cout << "S";
+    else if (suit == HEARTS)
+        cout << "H";
+    else if (suit == DIAMONDS)
+        cout << "D";
+    else
+        cout << "C"; // The remaining suit is Clubs.
+
+    // If the symbols do not display, use S, H, D, and C instead.
+}
+void printPadding(int card) {
+    if (getValue(card) == 9)
+        cout << " |";
+    else
+        cout << "  |";
 }
 
 // ---------- Student 2 functions ----------
@@ -316,19 +384,143 @@ for(int i=0; i<PLAYERS; i++){
 }
 cout<<setfill('-')<<setw(50)<<"-"<<setfill(' ')<<endl;
 }
-
+//5th showTopCard
 void showTopCard(int topCard, int deckSize, int pendingDraw, bool pendingSkip, int demandSuit) {
     // your code
+    cout<<"Draw pile: "<<deckSize<<" cards"<<setw(8)<<" "<<"Top card:"<<endl;
+    cout<<setw(32)<<" "<<"+-----+"<<endl;
+    cout<<setw(32)<<" "<<"| ";
+    printValue(topCard);
+    if(topCard / 13 == 1 || topCard / 13 == 2) setColor(LIGHT_RED, BLACK);
+    printSuit(topCard);
+    setColor(WHITE, BLACK);
+    printPadding(topCard);
+    cout<<endl;
+    cout<<setw(32)<<" "<<"+-----+"<<endl;
+setColor(YELLOW,BLACK);
+if(pendingDraw > 0){
+    if(getValue(topCard) == TWO)
+    cout<<"  PENALTY: Play a 2 to pass it on, or press 0 to draw "<<pendingDraw<<" cards.";
+    else cout<<"  PENALTY: Play an Ace to pass it on, or press 0 to draw "<<pendingDraw<<" cards.";
+}
+else if(pendingSkip == 1){
+cout<<"  SKIP: Play an 8 to pass it back, or press 0 to accept the skip.";
+}
+else if(demandSuit != NO_DEMAND){
+    cout<<"  JACK DEMAND: Play a "<<suitName(demandSuit)<<", a Jack or 7H, or press 0 to draw.";
+}
+cout<<endl;
+setColor(WHITE, BLACK);
+cout<<endl;
 }
 
+//6th printHand
 void printHand(int hand[], int handSize, bool legal[]) {
-    // your code
+   for(int start = 0; start < handSize; start+=10 ){
+int end;
+end = start + 10;
+if(end>handSize){
+    end = handSize;
+} 
+for(int i=start; i<end; i++){
+ if (legal[i] == 1) setColor(LIGHT_GREEN,BLACK);
+ else setColor(GREY, BLACK);
+ cout<<"+-----+";
+ cout<<" ";
+ setColor(WHITE, BLACK);
 }
-
+cout<<endl;
+for(int i=start; i<end; i++){
+ if (legal[i] == 1) setColor(LIGHT_GREEN,BLACK);
+ else setColor(GREY, BLACK);
+    cout<<"| ";
+    printValue(hand[i]);
+    if(hand[i] / 13 == HEARTS || hand[i] / 13 == DIAMONDS) setColor(LIGHT_RED, BLACK);
+    printSuit(hand[i]);
+    if (legal[i] == 1) setColor(LIGHT_GREEN,BLACK);
+    else setColor(GREY, BLACK);
+    printPadding(hand[i]);
+    cout<<" ";
+    setColor(WHITE, BLACK);
+ }
+ cout<<endl;
+ for(int i=start; i<end; i++){
+     if (legal[i] == 1) setColor(LIGHT_GREEN,BLACK);
+     else setColor(GREY, BLACK);
+     cout<<"+-----+";
+     cout<<" ";
+     setColor(WHITE, BLACK);
+ }
+ cout<<endl;
+ for(int i=start; i<end; i++){
+     cout<<"  ["<<i + 1<<"]";
+     if(i + 1 >= 10) cout<<"  "; // just did it for good spacing.
+     else
+     cout<<"   ";
+ }
+ cout<<endl;
+} 
+   
+}
+//7th showLeaderboard
 void showLeaderboard() {
-    // your code
+    clearScreen();
+    string name;
+    int score, count = 0;
+    ifstream file("highscores.txt");
+    if(file.is_open() == 0){
+        cout<<"No scores yet"<<endl;
+    }
+    else{
+    cout<<setfill('=')<<setw(46)<<"="<<setfill(' ')<<endl;
+    cout<<setw(41)<<"LEADERBOARD  (lowest total is best)"<<endl;
+    cout<<setfill('=')<<setw(46)<<"="<<setfill(' ')<<endl;
+    cout<<setw(6)<<"Rank"<<"   "<<left<<setw(16)<<"Name"<<right<<setw(7)<<"Score"<<endl;
+    cout<<setw(6)<<"----"<<"   ----------------"<<"  -----"<<endl;
+        while(file >> name >> score && count < MAX_SCORES){
+        count++;
+        cout<<setw(4)<<count<<"     "<<left<<setw(16)<<name<<right<<setw(7)<<score<<endl;
+        }
+    file.close();  
+    if(count == 0){
+        cout<<"No scores yet"<<endl;
+    }  
+    }
+    string garbage;
+cout<<endl<<"Press Enter to return to the main menu...";
+getline(cin, garbage);
+}
+//8th saveWinner
+void saveWinner(string winnerName, int winnerScore) {
+    string names[MAX_SCORES + 1];
+    int scores[MAX_SCORES + 1];
+    int count = 0;
+    ifstream file("highscores.txt");
+    if(file.is_open() == 1){
+        while(count < MAX_SCORES && file >> names[count] >> scores[count]){
+            count++;
+        } 
+      file.close();  
+    }
+    
+int position = 0;
+for(int i=0; i<count ;i++){
+    if(winnerScore > scores[i]){
+        position++;
+    }
+}
+for(int j=count ; j>position; j--){
+    names[j] = names[j-1];
+    scores[j] = scores[j-1];
 }
 
-void saveWinner(string winnerName, int winnerScore) {
-    // your code
+    names[position] = winnerName;
+    scores[position] = winnerScore;
+    count++; // 1 more added.
+    if(count>MAX_SCORES) count = MAX_SCORES;
+    ofstream out("highscores.txt");
+    for(int i=0; i<count; i++){
+    out<<names[i]<<" "<<scores[i]<<endl;  
+    }  
+    out.close();
 }
