@@ -35,6 +35,7 @@ using namespace std;
 	int getCardPoints(int card);                   //Function # 6 Prototype
 	void shuffleDeck(int deck[], int deckSize);    //Function # 3 Prototype
 	int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize);    //Function #3 Prototype
+	bool isLegalCard(int card, int topCard, int demandSuit, int pendingDraw, bool pendingSkip);//Function #4 Prototype
 	
 	// main() starts from here ;
 int main()
@@ -85,18 +86,18 @@ int main()
 		}
 	}
 	
-	                    //Function # 3 Prototype
+	                    //Function # 3 ; drawCard
 	int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize)    
 	{
 		if(deckSize==0 && discardSize>1)
 		{
-			int top_c = discardPile[discardSize-1]; 
+			int topCard = discardPile[discardSize-1]; 
 			for(int i=0 ; i<discardSize-1 ; i++)
 			{
 				deck[deckSize] = discardPile[i];
 				deckSize++;
 			}
-			discardPile[0] = top_c;
+			discardPile[0] = topCard;
 			discardSize = 1;
             shuffleDeck(deck, deckSize);
 		}
@@ -106,5 +107,11 @@ int main()
 		}
 		deckSize -= 1;
 		return deck[deckSize];	
+	}
+	
+	            //Function # 4 ; isLegalCard
+	bool isLegalCard(int card, int topCard, int demandSuit, int pendingDraw, bool pendingSkip)
+	{
+		if()
 	}
 	
