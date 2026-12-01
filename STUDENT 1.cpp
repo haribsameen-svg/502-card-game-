@@ -43,6 +43,23 @@ int main()
 	srand(time(0));
     int deckSize = 0;
     
+  int NINE = 8, FOUR = 3, TWO = 1, THREE = 2;
+    int nineHearts = HEARTS * 13 + NINE;
+    int fourHearts = HEARTS * 13 + FOUR;
+    int threeClubs = CLUBS * 13 + THREE;
+    int twoSpades  = SPADES * 13 + TWO;
+    int twoHearts  = HEARTS * 13 + TWO;
+    int aceHearts  = HEARTS * 13 + ACE;
+    int eightClubs = CLUBS * 13 + EIGHT;
+    
+    cout << "Normal match (expect 1): " << isLegalCard(fourHearts, nineHearts, NO_DEMAND, 0, false) << endl;
+    cout << "Normal mismatch (expect 0): " << isLegalCard(threeClubs, nineHearts, NO_DEMAND, 0, false) << endl;
+    cout << "Draw 2 with 2 (expect 1): " << isLegalCard(twoHearts, twoSpades, NO_DEMAND, 2, false) << endl;
+    cout << "Draw 2 with 4H (expect 0): " << isLegalCard(fourHearts, twoSpades, NO_DEMAND, 2, false) << endl;
+    cout << "A-spades penalty with AH (expect 1): " << isLegalCard(aceHearts, ACE_OF_SPADES, NO_DEMAND, 5, false) << endl;
+    cout << "Skip with 8C (expect 1): " << isLegalCard(eightClubs, nineHearts, NO_DEMAND, 0, true) << endl;
+    cout << "Hearts demand with 4H (expect 1): " << isLegalCard(fourHearts, nineHearts, HEARTS, 0, false) << endl;
+    cout << "Hearts demand with 3C (expect 0): " << isLegalCard(threeClubs, nineHearts, HEARTS, 0, false) << endl;
 
 	return 0;
 }
@@ -112,6 +129,29 @@ int main()
 	            //Function # 4 ; isLegalCard
 	bool isLegalCard(int card, int topCard, int demandSuit, int pendingDraw, bool pendingSkip)
 	{
-		if()
+		int top_v = getValue(topCard);
+		int top_s = getSuit(topCard);
+		int card_v = getValue(card);
+		int card_s = getSuit(card);
+		if(pendingDraw > 0)
+		{
+			if(top_v == ACE)
+			{
+				return card_v == ACE;
+			}
+			else if(top_v == TWO)
+			{
+				return card_v == TWO;
+			}
+		}
+		if(pendingSkip)
+		{
+			return card_v == EIGHT;
+		}
+		if(demandSuit != NO_DEMAND)
+		{
+			return (card_s == demandSuit) || (card_v == JACK) || (card == SEVEN_OF_HEARTS); 
+		}
+		return (card == SEVEN_OF_HEARTS || card_v == JACK || card_s == top_s || card_v == top_v);
 	}
 	
