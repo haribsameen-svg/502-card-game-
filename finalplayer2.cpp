@@ -2,13 +2,13 @@
 #include <iostream>
 #include <iomanip>    
 #include <string>
-#include <fstream>    // file handling (leaderboard)
-#include <windows.h>  // setColor
-#include <cstdlib>    // system("CLS")
+#include <fstream>    
+#include <windows.h>  
+#include <cstdlib>    
 using namespace std;
 
 // ===================== 2. GLOBAL CONSTANTS =====================
-// Paste ALL constants from Section 4.2 of the project statement here
+
 const int PLAYERS = 2; // the game always has 2 players
 const int DECK_SIZE = 52; // cards in one deck
 const int START_CARDS = 7; // cards dealt to each player
@@ -25,7 +25,6 @@ const int BLACK = 0, WHITE = 7, GREY = 8, LIGHT_GREEN = 10, LIGHT_RED = 12;
 const int BLUE = 9, CYAN = 11, MAGENTA = 13, YELLOW = 14, BRIGHT_WHITE = 15;
 
 // ===================== 3. COMMON FUNCTIONS (given by sir) =====================
-// Copy these 4 from "Card Printing - Windows.cpp" (full bodies, not just prototypes):
 // Change the text and background colour of the console
 // Set the console text and background colors using Windows color numbers 0-15.
 void setColor(int textColor, int bgColor) {
@@ -67,25 +66,14 @@ void saveWinner(string winnerName, int winnerScore);
 
 // ===================== 5. MAIN (for testing only) =====================
 int main() {
-    // Make test data here and call ONE function at a time to test it.
-    // Sir will replace this main with his own.
 
-    //testing
-    // saveWinner("Harib", 100); 
-    // showLeaderboard();
-    
-    // showTopCard(22, 18, 0, false, NO_DEMAND);   
 
-int hand[23];
-bool legal[23];
-for (int i = 0; i < 23; i++) {
-    hand[i] = i;              // cards 0, 1, 2 ... (AS, 2S, 3S ...)
-    legal[i] = (i % 2 == 0);  // every other card green
-}
-printHand(hand, 0, legal) ;   // ← change this number for each test
+
     
     return 0;
 }
+// ===================== COMMON FUNCTIONS =====================
+
 
 // ===================== 6. MY FUNCTIONS =====================
 // ---------- Helpers ----------
@@ -290,6 +278,12 @@ void setupPlayers(string names[], int colors[], bool isComputer[], bool vsComput
             validName = 0;
             
         }
+        else if(vsComputer == 1 && i == 0 && names[0] == "Computer"){
+             setColor(LIGHT_RED, BLACK);   
+            cout<<"That name is already taken. ";
+            setColor(WHITE, BLACK);  
+            validName = 0;
+        }
     }while(!validName);
     
     cout<<"Choose a colour for "<<names[i]<<":"<<endl;
@@ -391,7 +385,7 @@ void showTopCard(int topCard, int deckSize, int pendingDraw, bool pendingSkip, i
     cout<<setw(32)<<" "<<"+-----+"<<endl;
     cout<<setw(32)<<" "<<"| ";
     printValue(topCard);
-    if(topCard / 13 == 1 || topCard / 13 == 2) setColor(LIGHT_RED, BLACK);
+    if(getSuit(topCard) == HEARTS || getSuit(topCard) == DIAMONDS) setColor(LIGHT_RED, BLACK);
     printSuit(topCard);
     setColor(WHITE, BLACK);
     printPadding(topCard);
