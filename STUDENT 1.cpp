@@ -192,6 +192,7 @@ int main()
 		return playCard;
 	}
 	
+	                 //Function # 5 ; applyCardEffect
 	void applyCardEffect(int card, int chosenSuit, int &pendingDraw, bool &pendingSkip, int &demandSuit)
 {
     demandSuit = NO_DEMAND;
