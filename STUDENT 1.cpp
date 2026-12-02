@@ -33,33 +33,52 @@ using namespace std;
 	
 	void createDeck(int Deck[], int &deckSize);    //Function # 1 Prototype
 	int getCardPoints(int card);                   //Function # 6 Prototype
-	void shuffleDeck(int deck[], int deckSize);    //Function # 3 Prototype
+	void shuffleDeck(int deck[], int deckSize);    //Function # 2 Prototype
 	int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize);    //Function #3 Prototype
-	bool isLegalCard(int card, int topCard, int demandSuit, int pendingDraw, bool pendingSkip);//Function #4 Prototype
+	bool isLegalCard(int card, int topCard, int demandSuit, int pendingDraw, bool pendingSkip); //Function #4 Prototype
+	void applyCardEffect(int card, int chosenSuit, int &pendingDraw, bool &pendingSkip, int &demandSuit); //Function #5 Prototype  
+	int chooseComputerCard(int hand[], int handSize, int topCard, int demandSuit, int pendingDraw, bool pendingSkip); //Function #7 Prototype
 	
 	// main() starts from here ;
 int main()
 {
 	srand(time(0));
     int deckSize = 0;
-    
-  int NINE = 8, FOUR = 3, TWO = 1, THREE = 2;
-    int nineHearts = HEARTS * 13 + NINE;
-    int fourHearts = HEARTS * 13 + FOUR;
-    int threeClubs = CLUBS * 13 + THREE;
-    int twoSpades  = SPADES * 13 + TWO;
-    int twoHearts  = HEARTS * 13 + TWO;
-    int aceHearts  = HEARTS * 13 + ACE;
-    int eightClubs = CLUBS * 13 + EIGHT;
-    
-    cout << "Normal match (expect 1): " << isLegalCard(fourHearts, nineHearts, NO_DEMAND, 0, false) << endl;
-    cout << "Normal mismatch (expect 0): " << isLegalCard(threeClubs, nineHearts, NO_DEMAND, 0, false) << endl;
-    cout << "Draw 2 with 2 (expect 1): " << isLegalCard(twoHearts, twoSpades, NO_DEMAND, 2, false) << endl;
-    cout << "Draw 2 with 4H (expect 0): " << isLegalCard(fourHearts, twoSpades, NO_DEMAND, 2, false) << endl;
-    cout << "A-spades penalty with AH (expect 1): " << isLegalCard(aceHearts, ACE_OF_SPADES, NO_DEMAND, 5, false) << endl;
-    cout << "Skip with 8C (expect 1): " << isLegalCard(eightClubs, nineHearts, NO_DEMAND, 0, true) << endl;
-    cout << "Hearts demand with 4H (expect 1): " << isLegalCard(fourHearts, nineHearts, HEARTS, 0, false) << endl;
-    cout << "Hearts demand with 3C (expect 0): " << isLegalCard(threeClubs, nineHearts, HEARTS, 0, false) << endl;
+
+int h1[] = {42, 25, 36, 4};
+    cout << "Test 1: " << chooseComputerCard(h1, 4, 47, NO_DEMAND, 0, false) << " (expect 3)" << endl;
+
+    // Test 2: 7H beats everything. Hand: 4C, JD, 7H
+    int h2[] = {42, 36, 19};
+    cout << "Test 2: " << chooseComputerCard(h2, 3, 47, NO_DEMAND, 0, false) << " (expect 3)" << endl;
+
+    // Test 3: nothing legal. Hand: KH, 5S
+    int h3[] = {25, 4};
+    cout << "Test 3: " << chooseComputerCard(h3, 2, 47, NO_DEMAND, 0, false) << " (expect 0)" << endl;
+
+    // Test 4: 2-penalty waiting on top card 2D. Hand: JD, 2S, 5C -> only 2S legal
+    int h4[] = {36, 1, 43};
+    cout << "Test 4: " << chooseComputerCard(h4, 3, 27, NO_DEMAND, 2, false) << " (expect 2)" << endl;
+
+    // Test 5: tie in points. Top 9C. Hand: 4C (5 pts), 9H (5 pts) -> earlier card kept
+    int h5[] = {42, 21};
+    cout << "Test 5: " << chooseComputerCard(h5, 2, 47, NO_DEMAND, 0, false) << " (expect 1)" << endl;
+
+    // Test 6: empty hand
+    int h6[] = {0};
+    cout << "Test 6: " << chooseComputerCard(h6, 0, 47, NO_DEMAND, 0, false) << " (expect 0)" << endl;
+
+    // Test 7: skip waiting on top card 8S. Hand: 4C, 8S, JD -> only an 8 is legal
+    int h7[] = {42, 7, 36};
+    cout << "Test 7: " << chooseComputerCard(h7, 3, 7, NO_DEMAND, 0, true) << " (expect 2)" << endl;
+
+    // Test 8: Jack demand for Hearts. Top JD. Hand: 4C, KH -> only KH legal
+    int h8[] = {42, 25};
+    cout << "Test 8: " << chooseComputerCard(h8, 2, 36, HEARTS, 0, false) << " (expect 2)" << endl;
+
+    // Test 9: 7H must NOT be chosen while a penalty is waiting. Top 2D, penalty 2. Hand: 7H, 2S
+    int h9[] = {19, 1};
+    cout << "Test 9: " << chooseComputerCard(h9, 2, 27, NO_DEMAND, 2, false) << " (expect 2)" << endl;
 
 	return 0;
 }
@@ -153,5 +172,57 @@ int main()
 			return (card_s == demandSuit) || (card_v == JACK) || (card == SEVEN_OF_HEARTS); 
 		}
 		return (card == SEVEN_OF_HEARTS || card_v == JACK || card_s == top_s || card_v == top_v);
+	}
+	
+	               //Function # 8 ; chooseComputerSuit
+	int chooseComputerSuit(int hand[], int handSize)
+	{
+		int suitsCardCount[4] = {0, 0, 0, 0};
+		int s;
+		for(int i=0 ; i<handSize ; i++)
+		{
+			s = getSuit(hand[i]);
+			if(s>=0 && s<4)
+			{
+				suitsCardCount[s]++;
+			}
+		}
+		int chosenSuit = 0;
+		int max = getValue(SPADES);
+		for(s=1 ; s<4 ; s++)
+		{
+			if(suitsCardCount[s] > max)
+			{
+				max = suitsCardCount[s];
+				chosenSuit = s; 
+			}
+		}
+		return chosenSuit;
+	}
+	
+	                //Function # 7 ; chooseComputerCard
+	int chooseComputerCard(int hand[], int handSize, int topCard, int demandSuit, int pendingDraw, bool pendingSkip)
+	{
+		int playCard = 0;
+		int playCardPoints = -1;
+		for(int i=0 ; i<handSize ; i++)
+		{
+			int card = hand[i];
+			if(!isLegalCard(card, topCard, demandSuit, pendingDraw, pendingSkip)) 
+			{
+				continue;
+			}
+			if(card == SEVEN_OF_HEARTS)
+			{
+				return i+1;
+			}
+			int points = getCardPoints(card);
+			if(points > playCardPoints)
+			{
+				playCardPoints = points;
+				playCard = i+1;
+			}
+		}
+		return playCard;
 	}
 	
