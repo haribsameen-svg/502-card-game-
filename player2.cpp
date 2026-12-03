@@ -583,31 +583,43 @@ void printPadding(int card) {
 		return (card == SEVEN_OF_HEARTS || card_v == JACK || card_s == top_s || card_v == top_v);
 	}
 	
-    //Function # 5; getCardPoints
-    void applyCardEffect(int card, int chosenSuit, int &pendingDraw, bool &pendingSkip, int &demandSuit) {
-    int CardValue = getValue(card);
-    if(CardValue == JACK){
-        demandSuit = chosenSuit;
-    }else{
-        demandSuit = NO_DEMAND;
-    }
-
-    if(CardValue == TWO){
+	//Function # 5 ; applyCardEffect
+	void applyCardEffect(int card, int chosenSuit, int &pendingDraw, bool &pendingSkip, int &demandSuit)
+{
+    demandSuit = NO_DEMAND;
+    int cardValue = getValue(card);
+    if (cardValue == TWO)
+    {
         pendingDraw += 2;
         pendingSkip = false;
-    }else if(CardValue == ACE){
-        if(card == ACE_OF_SPADES){
-            pendingDraw = pendingDraw + 5;
-        }
-        pendingSkip = false;
-    }else if(CardValue == EIGHT){
-        pendingDraw = 0;
-        pendingSkip = true;
-    }else {
-        pendingDraw  = 0;
+    }
+    else if (card == ACE_OF_SPADES)
+    {
+        pendingDraw = 5;
         pendingSkip = false;
     }
-}   
+    else if (cardValue == ACE && pendingDraw > 0)
+    {
+        pendingDraw = 5;
+        pendingSkip = false;
+    }
+    else if (cardValue == EIGHT)
+    {
+        pendingDraw = 0;
+        pendingSkip = true;
+    }
+    else if (cardValue == JACK)
+    {
+        pendingDraw = 0;
+        pendingSkip = false;
+        demandSuit = chosenSuit;
+    }
+    else
+    {
+        pendingDraw = 0;
+        pendingSkip = false;
+    }
+} 
     //Function # 6; getCardPoints
 	int getCardPoints(int card)                    
 	{
