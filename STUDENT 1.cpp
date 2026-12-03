@@ -45,40 +45,6 @@ int main()
 	srand(time(0));
     int deckSize = 0;
 
-int h1[] = {42, 25, 36, 4};
-    cout << "Test 1: " << chooseComputerCard(h1, 4, 47, NO_DEMAND, 0, false) << " (expect 3)" << endl;
-
-    // Test 2: 7H beats everything. Hand: 4C, JD, 7H
-    int h2[] = {42, 36, 19};
-    cout << "Test 2: " << chooseComputerCard(h2, 3, 47, NO_DEMAND, 0, false) << " (expect 3)" << endl;
-
-    // Test 3: nothing legal. Hand: KH, 5S
-    int h3[] = {25, 4};
-    cout << "Test 3: " << chooseComputerCard(h3, 2, 47, NO_DEMAND, 0, false) << " (expect 0)" << endl;
-
-    // Test 4: 2-penalty waiting on top card 2D. Hand: JD, 2S, 5C -> only 2S legal
-    int h4[] = {36, 1, 43};
-    cout << "Test 4: " << chooseComputerCard(h4, 3, 27, NO_DEMAND, 2, false) << " (expect 2)" << endl;
-
-    // Test 5: tie in points. Top 9C. Hand: 4C (5 pts), 9H (5 pts) -> earlier card kept
-    int h5[] = {42, 21};
-    cout << "Test 5: " << chooseComputerCard(h5, 2, 47, NO_DEMAND, 0, false) << " (expect 1)" << endl;
-
-    // Test 6: empty hand
-    int h6[] = {0};
-    cout << "Test 6: " << chooseComputerCard(h6, 0, 47, NO_DEMAND, 0, false) << " (expect 0)" << endl;
-
-    // Test 7: skip waiting on top card 8S. Hand: 4C, 8S, JD -> only an 8 is legal
-    int h7[] = {42, 7, 36};
-    cout << "Test 7: " << chooseComputerCard(h7, 3, 7, NO_DEMAND, 0, true) << " (expect 2)" << endl;
-
-    // Test 8: Jack demand for Hearts. Top JD. Hand: 4C, KH -> only KH legal
-    int h8[] = {42, 25};
-    cout << "Test 8: " << chooseComputerCard(h8, 2, 36, HEARTS, 0, false) << " (expect 2)" << endl;
-
-    // Test 9: 7H must NOT be chosen while a penalty is waiting. Top 2D, penalty 2. Hand: 7H, 2S
-    int h9[] = {19, 1};
-    cout << "Test 9: " << chooseComputerCard(h9, 2, 27, NO_DEMAND, 2, false) << " (expect 2)" << endl;
 
 	return 0;
 }
@@ -188,7 +154,7 @@ int h1[] = {42, 25, 36, 4};
 			}
 		}
 		int chosenSuit = 0;
-		int max = getValue(SPADES);
+		int max = suitsCardCount[SPADES];
 		for(s=1 ; s<4 ; s++)
 		{
 			if(suitsCardCount[s] > max)
@@ -226,3 +192,40 @@ int h1[] = {42, 25, 36, 4};
 		return playCard;
 	}
 	
+	                 //Function # 5 ; applyCardEffect
+	void applyCardEffect(int card, int chosenSuit, int &pendingDraw, bool &pendingSkip, int &demandSuit)
+{
+    demandSuit = NO_DEMAND;
+    int cardValue = getValue(card);
+    if (cardValue == TWO)
+    {
+        pendingDraw += 2;
+        pendingSkip = false;
+    }
+    else if (card == ACE_OF_SPADES)
+    {
+        pendingDraw = 5;
+        pendingSkip = false;
+    }
+    else if (cardValue == ACE && pendingDraw > 0)
+    {
+        pendingDraw = 5;
+        pendingSkip = false;
+    }
+    else if (cardValue == EIGHT)
+    {
+        pendingDraw = 0;
+        pendingSkip = true;
+    }
+    else if (cardValue == JACK)
+    {
+        pendingDraw = 0;
+        pendingSkip = false;
+        demandSuit = chosenSuit;
+    }
+    else
+    {
+        pendingDraw = 0;
+        pendingSkip = false;
+    }
+}
