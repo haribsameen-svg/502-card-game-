@@ -60,7 +60,7 @@ void printValue(int card);
 //Common helper funcitons
 void printStartGame();
 void printMenu();
-void playGame();
+void playGame(bool vsComputer);
 
 // --- Student 1 functions ---
 void createDeck(int Deck[], int &deckSize);    //Function # 1 Prototype
@@ -86,77 +86,74 @@ void saveWinner(string winnerName, int winnerScore);
 // ===================== (for testing only) =====================
 
 void addCardToHand(int hand[], int &handSize, int card) {
-    if (card != -1 && handSize < MAX_HAND) {
+    if(card!=-1){
         hand[handSize] = card;
         handSize++;
     }
 }
 
-void removeCardFromHand(int hand[], int &handSize, int index) {
+int removeCardFromHand(int hand[], int &handSize, int pos) {
+    int index = pos - 1; 
+    int card = hand[index];
     for (int i = index; i < handSize - 1; i++) {
         hand[i] = hand[i + 1];
     }
     handSize--;
+    return card;
 }
 
-int readMoveChoice(int handSize) {
-    while (true) {
-        string line;
-        getline(cin, line);
-        if (line.empty()) continue;
 
-        bool valid = true;
-        int num = 0;
-        for (size_t i = 0; i < line.size(); i++) {
-            if (line[i] < '0' || line[i] > '9') {
-                valid = false;
-                break;
-            }
-            num = num * 10 + (line[i] - '0');
-            if (num > handSize) {
-                valid = false;
-                break;
-            }
-        }
-
-        if (valid && num >= 0 && num <= handSize) {
-            return num;
-        }
-        cout << "Enter 0 to draw or a card number from 1 to " << handSize << ": ";
-    }
-}
 // int readMoveChoice(int handSize) {
 //     while (true) {
 //         string line;
-//         cout << "Enter 0 to draw or a card number from 1 to " << handSize << ": ";
 //         getline(cin, line);
-//         int pos = readChoice(1,handSize);
+//         if (line.empty()) continue;
 
 //         bool valid = true;
 //         int num = 0;
-//         if(isLegalCard){
-//             return num;
+//         for (size_t i = 0; i < line.size(); i++) {
+//             if (line[i] < '0' || line[i] > '9') {
+//                 valid = false;
+//                 break;
+//             }
+//             num = num * 10 + (line[i] - '0');
+//             if (num > handSize) {
+//                 valid = false;
+//                 break;
+//             }
 //         }
 
-//         if (num >= 0 && num <= handSize) {
+//         if (valid && num >= 0 && num <= handSize) {
 //             return num;
 //         }
-    
-//         if(isLegalCard == 0){
-//             setColor(LIGHT_RED, BLACK);
-//             cout<<"You cannot play ";
-//             printValue(handSize);
-//             printSuit(handSize);
-//             cout<<"on";
-//             printValue(showTopCard(num));
-//             printSuit(handSize);
-//             cout<<" Choose agian.";
-//             setColor(WHITE, BLACK);
-//             continue;
-
-//         }
+//         cout << "Enter 0 to draw or a card number from 1 to " << handSize << ": ";
 //     }
 // }
+int readMoveChoice(int hand[], int handSize, bool legal[], int topCard) {
+
+    while (____) {                          // a loop that only ends with return
+
+        // print: "Choose a card (1-N) or 0 to draw."   (N = handSize)
+
+        int pos = readChoice(____, ____);   // lowest allowed?  highest allowed?
+
+        if (____) {                         // did they choose to draw?
+            return ____;
+        }
+
+        if (____) {                         // is the chosen card legal?  (pos 1,2,3 → index 0,1,2)
+            return ____;
+        }
+
+        // not legal → red message:
+        //   "You cannot play "
+        //   printValue(chosen card);   printSuit(chosen card);
+        //   " on "
+        //   printValue(topCard);       printSuit(topCard);
+        //   ". Choose again."
+        //   back to white, endl
+    }
+}
 
 int chooseSuitMenu(bool isComp, int hand[], int handSize) {
     if (isComp) {
@@ -179,13 +176,29 @@ int main() {
     do {
         printMenu();
         choice = readChoice(1, 4);
+        switch(choice){
+            case 1:{
+                printStartGame();
+                int modle = readChoice(1, 2);
+                bool vsComputer = (mode ==  2);
+                playGame(vsComputer);
+            }
+            break;
 
-        if (choice == 1) {
-            playGame();
-        } else if (choice == 2) {
-            showInstructions();
-        } else if (choice == 3) {
-            showLeaderboard();
+            case 2:{
+                showInstructions();
+            }
+            break;
+
+            case 3:{
+                showLeaderboard();
+            }
+            break;
+
+            case 4:{
+                cout<<"Game Exited! Successfully. ";
+            }
+            break;
         }
     } while (choice != 4);
 
@@ -195,11 +208,8 @@ int main() {
 }
 
 // ===================== COMMON FUNCTIONS =====================
-void playGame() {
-    printStartGame();
-    int choice = readChoice(1, 2);
-    bool vsComputer = (choice ==  2);
-
+void playGame(bool vsComputer) {
+    
     string names[PLAYERS];
     int colors[PLAYERS];
     bool isComputer[PLAYERS] = {false, false};
@@ -299,16 +309,15 @@ void playGame() {
                         cout << "No cards left to draw." << endl;
                     }
                 }
-
+                string play;
                 if (!isComputer[currentPlayer]) {
                     cout << "(Press Enter to continue...)" << endl;
-                    cin.get();
+                    getline(cin, play);
                 }
                 currentPlayer = (currentPlayer + 1) % PLAYERS;
             } else {
-                int cardIdx = move - 1;
-                int playedCard = hands[currentPlayer][cardIdx];
-                removeCardFromHand(hands[currentPlayer], handSize[currentPlayer], cardIdx);
+
+                int playedCard = removeCardFromHand(hands[currentPlayer], handSize[currentPlayer], move);
                 discardPile[discardSize++] = playedCard;
 
                 int chosenSuit = NO_DEMAND;
@@ -324,16 +333,15 @@ void playGame() {
                 cout << endl;
                 if (getValue(playedCard) == JACK) {
                     cout << "Demanded suit: " << suitName(demandSuit) << " ";
-                    printSuit(demandSuit);
                     cout << endl;
                 }
-
+                string garbage;
                 if (playedCard == SEVEN_OF_HEARTS || handSize[currentPlayer] == 0) {
                     roundWinner = currentPlayer;
                 } else {
                     if (!isComputer[currentPlayer]) {
                         cout << "(Press Enter to continue...)" << endl;
-                        cin.get();
+                        getline(cin, garbage);
                     }
                     currentPlayer = (currentPlayer + 1) % PLAYERS;
                 }
