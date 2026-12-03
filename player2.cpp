@@ -83,7 +83,7 @@ void showLeaderboard();
 void saveWinner(string winnerName, int winnerScore);
 
 
-// ===================== (for testing only) =====================
+// ===================== (HELPER FUNCTIONS FOR playGame) =====================
 
 void addCardToHand(int hand[], int &handSize, int card) {
     if(card!=-1){
@@ -140,7 +140,7 @@ int chooseSuitMenu(bool isComp, int hand[], int handSize) {
     return choice;
 }
 
-// ===================== 5. MAIN (for testing only) =====================
+// ===================== MAIN =====================
 
 int main() {
     
@@ -233,6 +233,25 @@ void playGame(bool vsComputer) {
 
         int currentPlayer = startingPlayer;
         int roundWinner = -1;
+        // starting card effect 
+        if (firstDiscard == SEVEN_OF_HEARTS) { 
+            if (totals[0] < totals[1]){
+                roundWinner = 0;
+            }   
+            else if (totals[1] < totals[0]){
+                roundWinner = 1;
+            }
+            else{
+            roundWinner = currentPlayer;   
+            }   
+        }
+        else if (getValue(firstDiscard) == JACK) {    
+            demandSuit = chooseSuitMenu(isComputer[startingPlayer], hands[startingPlayer], handSize[startingPlayer]);
+            currentPlayer = (startingPlayer + 1) % PLAYERS;                       
+        }
+        else {
+            applyCardEffect(firstDiscard, NO_DEMAND, pendingDraw, pendingSkip, demandSuit);   
+        }
 
         while (roundWinner == -1) {
             int topCard = discardPile[discardSize - 1];
@@ -268,6 +287,7 @@ void playGame(bool vsComputer) {
                 clearScreen();
                 showScoreboard(names, colors, totals, handSize, roundNumber, currentPlayer);
                 showTopCard(topCard, deckSize, pendingDraw, pendingSkip, demandSuit);
+               cout<<names[currentPlayer]<< "'s hand  (green = can play, grey = cannot play)"<<endl;
                 printHand(hands[currentPlayer], handSize[currentPlayer], legal);
             }
 
@@ -318,7 +338,7 @@ void playGame(bool vsComputer) {
 
                 applyCardEffect(playedCard, chosenSuit, pendingDraw, pendingSkip, demandSuit);
 
-                cout << names[currentPlayer] << " plays ";
+                cout << names[currentPlayer] << " played. ";
                 printValue(playedCard);
                 printSuit(playedCard); 
                 cout << endl;
@@ -368,7 +388,6 @@ void playGame(bool vsComputer) {
             }
         }
 
-        startingPlayer = (startingPlayer + 1) % PLAYERS;
         startingPlayer = roundWinner;
         lastWinner = roundWinner;
         string abcdefg; // as a garbage
@@ -397,13 +416,13 @@ void playGame(bool vsComputer) {
     cout << names[gamelooser] << " reached " << totals[gamelooser] << " points (Limit: " << LIMIT << ")." << endl;
     if(!isComputer[gamewinner]){
         saveWinner(names[gamewinner], totals[gamewinner]);
-        cout << endl << "Score saved to highscores.txt!" << endl;
+        cout<<endl<<"Score saved to highscores.txt!"<<endl;
     }
     else{
-        cout<<"The Computer won, so the leaderboard is not changed.";
+        cout<<"The Computer won, so the leaderboard is not changed."<<endl;
     }
     string enter;
-    cout << "(Press Enter to return to the Main Menu...)" << endl;
+    cout<<"(Press Enter to return to the Main Menu...)"<<endl;
     getline(cin, enter);
 }
 
@@ -454,11 +473,11 @@ void printMenu(){
     setColor(LIGHT_RED, BLACK);
     cout<<"1."  ;
     setColor(WHITE, BLACK);
-    cout<< " Start Game"<<endl;
+    cout<< " Start New Game"<<endl;
     setColor(LIGHT_RED, BLACK);
     cout<<"2."  ;
     setColor(WHITE, BLACK);
-    cout<< " Show Instructions"<<endl;
+    cout<< " Instructions"<<endl;
     setColor(LIGHT_RED, BLACK);
     cout<<"3."  ;
     setColor(WHITE, BLACK);
@@ -699,7 +718,7 @@ void printPadding(int card) {
             }
         }
         int chosenSuit = 0;
-        int max = getValue(SPADES);
+        int max = suitsCardCount[0];
         for(s=1 ; s<4 ; s++)
         {
             if(suitsCardCount[s] > max)
@@ -949,7 +968,6 @@ cout<<setfill('-')<<setw(50)<<"-"<<setfill(' ')<<endl;
 }
 //5th showTopCard
 void showTopCard(int topCard, int deckSize, int pendingDraw, bool pendingSkip, int demandSuit) {
-    // your code
     cout<<"Draw pile: "<<deckSize<<" cards"<<setw(8)<<" "<<"Top card:"<<endl;
     cout<<setw(32)<<" "<<"+-----+"<<endl;
     cout<<setw(32)<<" "<<"| ";
