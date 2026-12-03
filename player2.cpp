@@ -216,10 +216,13 @@ void playGame(bool vsComputer) {
         demandSuit = NO_DEMAND;
 
         for (int p = 0; p < PLAYERS; p++) {
-            handSize[p] = 0;
-            for (int c = 0; c < START_CARDS; c++) {
+            handSize[p] = 0;    //empty both player hands
+        }
+        //deal 7 rounds, each round 1 card to each player 
+        for (int i = 0; i < START_CARDS; i++) {
+            for (int j = 0; j < PLAYERS; j++) {
                 int card = drawCard(deck, deckSize, discardPile, discardSize);
-                addCardToHand(hands[p], handSize[p], card);
+                addCardToHand(hands[j], handSize[j], card);
             }
         }
 
@@ -238,6 +241,16 @@ void playGame(bool vsComputer) {
             for (int i = 0; i < handSize[currentPlayer]; i++) {
                 legal[i] = isLegalCard(hands[currentPlayer][i], topCard, demandSuit, pendingDraw, pendingSkip);
                 if (legal[i]) legalCount++;
+            }
+            // autoskip, an 8 is waiting and other player has no 8
+            if ( pendingSkip == 1 && legalCount == 0) {
+                cout << names[currentPlayer] << " is skipped." << endl;   
+                pendingSkip = 0;   
+                string skip_enter;
+                cout << "(Press Enter to continue...)" << endl;
+                getline(cin, skip_enter);
+                currentPlayer =(currentPlayer + 1) % PLAYERS;                    
+                continue;                                  
             }
 
             if(!vsComputer){
@@ -313,10 +326,20 @@ void playGame(bool vsComputer) {
                     cout << "Demanded suit: " << suitName(demandSuit) << " ";
                     cout << endl;
                 }
-                string garbage;
                 if (playedCard == SEVEN_OF_HEARTS || handSize[currentPlayer] == 0) {
+                    if (pendingDraw > 0) {
+                        int other = (currentPlayer + 1) % PLAYERS;
+                        for (int d = 0; d < pendingDraw; d++) {
+                            int c = drawCard(deck, deckSize, discardPile, discardSize);
+                            addCardToHand(hands[other], handSize[other], c);
+                        }
+                        cout<<names[other]<<" draws "<<pendingDraw<<" cards."<< endl;
+                        pendingDraw = 0;
+                    }
                     roundWinner = currentPlayer;
-                } else {
+                } 
+                else {
+                    string garbage;
                     if (isComputer[currentPlayer]) {
                         cout << "(Press Enter to continue...)" << endl;
                         getline(cin, garbage);
@@ -346,6 +369,8 @@ void playGame(bool vsComputer) {
         }
 
         startingPlayer = (startingPlayer + 1) % PLAYERS;
+        startingPlayer = roundWinner;
+        lastWinner = roundWinner;
         string abcdefg; // as a garbage
         cout << endl << "(Press Enter to continue...)" << endl;
         getline(cin, abcdefg);
@@ -358,13 +383,25 @@ void playGame(bool vsComputer) {
     cout << setfill('=') << setw(46) << "" << setfill(' ') << endl;
     setColor(WHITE, BLACK);
 
-    int winnerIdx = (totals[0] < totals[1]) ? 0 : 1;
-    int loserIdx = 1 - winnerIdx;
+    int gamewinner = lastWinner;
+    int gamelooser = 0;
+    if(gamewinner == 0){
+        gamelooser = 1;
+    }
+    else{
+        gamelooser = 0;
+    }
 
-    cout << "Winner: " << names[winnerIdx] << " with " << totals[winnerIdx] << " points!" << endl;
-    cout << names[loserIdx] << " reached " << totals[loserIdx] << " points (Limit: " << LIMIT << ")." << endl;
-    saveWinner(names[winnerIdx], totals[winnerIdx]);
-    cout << endl << "Score saved to highscores.txt!" << endl;
+
+    cout << "Winner: " << names[gamewinner] << " with " << totals[gamewinner] << " points!" << endl;
+    cout << names[gamelooser] << " reached " << totals[gamelooser] << " points (Limit: " << LIMIT << ")." << endl;
+    if(!isComputer[gamewinner]){
+        saveWinner(names[gamewinner], totals[gamewinner]);
+        cout << endl << "Score saved to highscores.txt!" << endl;
+    }
+    else{
+        cout<<"The Computer won, so the leaderboard is not changed.";
+    }
     string enter;
     cout << "(Press Enter to return to the Main Menu...)" << endl;
     getline(cin, enter);
