@@ -102,56 +102,30 @@ int removeCardFromHand(int hand[], int &handSize, int pos) {
     return card;
 }
 
-
-// int readMoveChoice(int handSize) {
-//     while (true) {
-//         string line;
-//         getline(cin, line);
-//         if (line.empty()) continue;
-
-//         bool valid = true;
-//         int num = 0;
-//         for (size_t i = 0; i < line.size(); i++) {
-//             if (line[i] < '0' || line[i] > '9') {
-//                 valid = false;
-//                 break;
-//             }
-//             num = num * 10 + (line[i] - '0');
-//             if (num > handSize) {
-//                 valid = false;
-//                 break;
-//             }
-//         }
-
-//         if (valid && num >= 0 && num <= handSize) {
-//             return num;
-//         }
-//         cout << "Enter 0 to draw or a card number from 1 to " << handSize << ": ";
-//     }
-// }
 int readMoveChoice(int hand[], int handSize, bool legal[], int topCard) {
 
-    while (____) {                          // a loop that only ends with return
-
-        // print: "Choose a card (1-N) or 0 to draw."   (N = handSize)
-
-        int pos = readChoice(____, ____);   // lowest allowed?  highest allowed?
-
-        if (____) {                         // did they choose to draw?
-            return ____;
+    while (true) {                   
+        cout<<"Choose a card (1-"<<handSize<<") or 0 to draw."<<endl;
+        int pos = readChoice(0, handSize);   
+        if (pos == 0) {    
+            //they choose to draw?
+            return 0 ;
         }
-
-        if (____) {                         // is the chosen card legal?  (pos 1,2,3 → index 0,1,2)
-            return ____;
+        if (legal[pos - 1] == 1) {                         
+            return pos ;
         }
-
-        // not legal → red message:
-        //   "You cannot play "
-        //   printValue(chosen card);   printSuit(chosen card);
-        //   " on "
-        //   printValue(topCard);       printSuit(topCard);
-        //   ". Choose again."
-        //   back to white, endl
+        else{
+            setColor(LIGHT_RED, BLACK);
+            cout<<"You cannot play ";
+            printValue(hand[pos - 1]);
+            printSuit(hand[pos - 1]);
+            cout<<" on ";
+            printValue(topCard);       
+            printSuit(topCard);
+            cout<< ". Choose again."<<endl;
+            setColor(WHITE, BLACK);
+            continue;
+        }
     }
 }
 
@@ -179,7 +153,7 @@ int main() {
         switch(choice){
             case 1:{
                 printStartGame();
-                int modle = readChoice(1, 2);
+                int mode = readChoice(1, 2);
                 bool vsComputer = (mode ==  2);
                 playGame(vsComputer);
             }
@@ -214,7 +188,6 @@ void playGame(bool vsComputer) {
     int colors[PLAYERS];
     bool isComputer[PLAYERS] = {false, false};
     int totals[PLAYERS] = {0, 0};
-
     setupPlayers(names, colors, isComputer, vsComputer);
 
     int deck[DECK_SIZE];
@@ -232,7 +205,7 @@ void playGame(bool vsComputer) {
 
     int startingPlayer = 0;
     bool gameOver = false;
-
+    int lastWinner = 0;
     while (!gameOver) {
         roundNumber++;
         createDeck(deck, deckSize);
@@ -267,6 +240,17 @@ void playGame(bool vsComputer) {
                 if (legal[i]) legalCount++;
             }
 
+            if(!vsComputer){
+                cout<<endl;
+                setColor(YELLOW, BLACK);
+                cout<<setfill('=')<<setw(45)<<""<<setfill(' ')<<endl;
+                cout<<"        Pass the computer to "<<names[currentPlayer]<<endl;
+                cout<<"   "<<names[currentPlayer]<<", press Enter when you are ready..."<<endl;
+                cout<<setfill('=')<<setw(45)<<""<<setfill(' ')<<endl;
+                setColor(WHITE, BLACK);
+                string garbage;
+                getline(cin, garbage);
+            }
             if (!isComputer[currentPlayer]) {
                 clearScreen();
                 showScoreboard(names, colors, totals, handSize, roundNumber, currentPlayer);
@@ -278,13 +262,7 @@ void playGame(bool vsComputer) {
             if (isComputer[currentPlayer]) {
                 move = chooseComputerCard(hands[currentPlayer], handSize[currentPlayer], topCard, demandSuit, pendingDraw, pendingSkip);
             } else {
-                while (true) {
-                    cout << "Enter move (0 to draw, 1-" << handSize[currentPlayer] << " to play): ";
-                    move = readMoveChoice(handSize[currentPlayer]);
-                    if (move == 0) break;
-                    if (legal[move - 1]) break;
-                    cout << "That card is not legal right now. Choose another or press 0 to draw." << endl;
-                }
+                move = readMoveChoice(hands[currentPlayer], handSize[currentPlayer], legal, topCard);
             }
 
             if (move == 0) {
@@ -310,7 +288,7 @@ void playGame(bool vsComputer) {
                     }
                 }
                 string play;
-                if (!isComputer[currentPlayer]) {
+                if (isComputer[currentPlayer]) {
                     cout << "(Press Enter to continue...)" << endl;
                     getline(cin, play);
                 }
@@ -339,7 +317,7 @@ void playGame(bool vsComputer) {
                 if (playedCard == SEVEN_OF_HEARTS || handSize[currentPlayer] == 0) {
                     roundWinner = currentPlayer;
                 } else {
-                    if (!isComputer[currentPlayer]) {
+                    if (isComputer[currentPlayer]) {
                         cout << "(Press Enter to continue...)" << endl;
                         getline(cin, garbage);
                     }
@@ -368,9 +346,9 @@ void playGame(bool vsComputer) {
         }
 
         startingPlayer = (startingPlayer + 1) % PLAYERS;
-
+        string abcdefg; // as a garbage
         cout << endl << "(Press Enter to continue...)" << endl;
-        cin.get();
+        getline(cin, abcdefg);
     }
 
     clearScreen();
