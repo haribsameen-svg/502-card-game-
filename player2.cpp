@@ -26,7 +26,7 @@ const int DRAW = 0; // 0 = draw / accept a penalty or skip
 const int BLACK = 0, WHITE = 7, GREY = 8, LIGHT_GREEN = 10, LIGHT_RED = 12;
 const int BLUE = 9, CYAN = 11, MAGENTA = 13, YELLOW = 14, BRIGHT_WHITE = 15;
 
-// ===================== 3. COMMON FUNCTIONS (given by sir) =====================
+// ===================== 3. COMMON FUNCTIONS =====================
 // Change the text and background colour of the console
 // Set the console text and background colors using Windows color numbers 0-15.
 void setColor(int textColor, int bgColor) {
@@ -50,14 +50,16 @@ int getValue(int card) {
 
 // ===================== 4. PROTOTYPES =====================
 
-// --- My helper functions ---
+// --- Student 2 helper functions ---
 bool checkName(string name);
 string suitName(int suit);
+
+//Common helper functions 
 void printPadding(int card);
 void printSuit(int card);
 void printValue(int card);
 
-//Common helper funcitons
+//Common functions for main() and playGame()
 void printStartGame();
 void printMenu();
 void playGame(bool vsComputer);
@@ -83,62 +85,13 @@ void showLeaderboard();
 void saveWinner(string winnerName, int winnerScore);
 
 
-// ===================== (HELPER FUNCTIONS FOR playGame) =====================
+// ===================== (HELPER FUNCTIONS Protoypes For playGame) =====================
 
-void addCardToHand(int hand[], int &handSize, int card) {
-    if(card!=-1){
-        hand[handSize] = card;
-        handSize++;
-    }
-}
+void addCardToHand(int hand[], int &handSize, int card);
+int removeCardFromHand(int hand[], int &handSize, int pos);
+int readMoveChoice(int hand[], int handSize, bool legal[], int topCard);
+int chooseSuitMenu(bool isComp, int hand[], int handSize);
 
-int removeCardFromHand(int hand[], int &handSize, int pos) {
-    int index = pos - 1; 
-    int card = hand[index];
-    for (int i = index; i < handSize - 1; i++) {
-        hand[i] = hand[i + 1];
-    }
-    handSize--;
-    return card;
-}
-
-int readMoveChoice(int hand[], int handSize, bool legal[], int topCard) {
-
-    while (true) {                   
-        cout<<"Choose a card (1-"<<handSize<<") or 0 to draw."<<endl;
-        int pos = readChoice(0, handSize);   
-        if (pos == 0) {    
-            //they choose to draw?
-            return 0 ;
-        }
-        if (legal[pos - 1] == 1) {                         
-            return pos ;
-        }
-        else{
-            setColor(LIGHT_RED, BLACK);
-            cout<<"You cannot play ";
-            printValue(hand[pos - 1]);
-            printSuit(hand[pos - 1]);
-            cout<<" on ";
-            printValue(topCard);       
-            printSuit(topCard);
-            cout<< ". Choose again."<<endl;
-            setColor(WHITE, BLACK);
-            continue;
-        }
-    }
-}
-
-int chooseSuitMenu(bool isComp, int hand[], int handSize) {
-    if (isComp) {
-        return chooseComputerSuit(hand, handSize);
-    }
-    setColor(YELLOW, BLACK);
-    cout << "Choose suit: 0=Spades, 1=Hearts, 2=Diamonds, 3=Clubs -> ";
-    setColor(WHITE, BLACK);
-    int choice = readChoice(0, 3);
-    return choice;
-}
 
 // ===================== MAIN =====================
 
@@ -180,6 +133,62 @@ int main() {
     
     return 0;
 }
+// ===================== (HELPER FUNCTIONS FOR playGame) =====================
+
+void addCardToHand(int hand[], int &handSize, int card) {
+    if(card!=-1){
+        hand[handSize] = card;
+        handSize++;
+    }
+}
+
+int removeCardFromHand(int hand[], int &handSize, int pos) {
+    int index = pos - 1; 
+    int card = hand[index];
+    for (int i = index; i < handSize - 1; i++) {
+        hand[i] = hand[i + 1];
+    }
+    handSize--;
+    return card;
+}
+
+int readMoveChoice(int hand[], int handSize, bool legal[], int topCard) {
+
+    while (true) {                   
+        cout<<"Choose a card (1-"<<handSize<<") or 0 to draw."<<endl;
+        int pos = readChoice(0, handSize);   
+        if (pos == 0) {    
+            //they choose to draw?
+            return 0 ;
+        }
+        if (legal[pos - 1] == 1) {                         
+            return pos ;
+        }
+        else{
+            setColor(LIGHT_RED, BLACK);
+            cout<<"You cannot play ";
+            printValue(hand[pos - 1]);
+            printSuit(hand[pos - 1]);
+            cout<<" on ";
+            printValue(topCard);       
+            printSuit(topCard);
+            cout<<". Choose again."<<endl;
+            setColor(WHITE, BLACK);
+            continue;
+        }
+    }
+}
+
+int chooseSuitMenu(bool isComp, int hand[], int handSize) {
+    if (isComp) {
+        return chooseComputerSuit(hand, handSize);
+    }
+    setColor(YELLOW, BLACK);
+    cout<<"Choose suit: 0=Spades, 1=Hearts, 2=Diamonds, 3=Clubs -> ";
+    setColor(WHITE, BLACK);
+    int choice = readChoice(0, 3);
+    return choice;
+}
 
 // ===================== COMMON FUNCTIONS =====================
 void playGame(bool vsComputer) {
@@ -187,9 +196,9 @@ void playGame(bool vsComputer) {
     string names[PLAYERS];
     int colors[PLAYERS];
     bool isComputer[PLAYERS] = {false, false};
-    int totals[PLAYERS] = {0, 0};
     setupPlayers(names, colors, isComputer, vsComputer);
-
+    
+    int totals[PLAYERS] = {0, 0};
     int deck[DECK_SIZE];
     int deckSize = 0;
     int discardPile[DECK_SIZE];
@@ -273,6 +282,7 @@ void playGame(bool vsComputer) {
             }
 
             if(!vsComputer){
+                clearScreen();
                 cout<<endl;
                 setColor(YELLOW, BLACK);
                 cout<<setfill('=')<<setw(45)<<""<<setfill(' ')<<endl;
@@ -338,10 +348,10 @@ void playGame(bool vsComputer) {
 
                 applyCardEffect(playedCard, chosenSuit, pendingDraw, pendingSkip, demandSuit);
 
-                cout << names[currentPlayer] << " played. ";
+                cout<<names[currentPlayer]<<" played ";
                 printValue(playedCard);
-                printSuit(playedCard); 
-                cout << endl;
+                printSuit(playedCard);
+                cout<<"."<<endl; 
                 if (getValue(playedCard) == JACK) {
                     cout << "Demanded suit: " << suitName(demandSuit) << " ";
                     cout << endl;
@@ -427,7 +437,7 @@ void playGame(bool vsComputer) {
 }
 
 
-// ===================== 6. MY FUNCTIONS =====================
+// ===================== FUNCTIONS =====================
 // ---------- Student 2 Helpers ----------
 bool checkName(string name){
 bool isname = 0;
@@ -609,7 +619,7 @@ void printPadding(int card) {
 			{
 				return card_v == ACE;
 			}
-			else if(top_v == TWO)
+			else 
 			{
 				return card_v == TWO;
 			}
@@ -831,7 +841,6 @@ getline(cin, enter);
 }
 //3rd setupPlayers
 void setupPlayers(string names[], int colors[], bool isComputer[], bool vsComputer) {
-    //{9, 11, 13, 14};
     int colorValues[4] = {BLUE, CYAN, MAGENTA, YELLOW};
     for(int i = 0; i<PLAYERS; i++){
         if(vsComputer == 1 && i == 1){
