@@ -31,6 +31,13 @@ using namespace std;
 		return card%13;
 	}
 	
+	// Set the console text and background colors using Windows color numbers 0-15.
+    void setColor(int textColor, int bgColor) 
+	{
+        HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE); // Get the active console.
+        SetConsoleTextAttribute(console, (bgColor << 4) | textColor); // Apply colors.
+    }
+    
 	void createDeck(int Deck[], int &deckSize);    //Function # 1 Prototype
 	int getCardPoints(int card);                   //Function # 6 Prototype
 	void shuffleDeck(int deck[], int deckSize);    //Function # 2 Prototype
@@ -38,6 +45,7 @@ using namespace std;
 	bool isLegalCard(int card, int topCard, int demandSuit, int pendingDraw, bool pendingSkip); //Function #4 Prototype
 	void applyCardEffect(int card, int chosenSuit, int &pendingDraw, bool &pendingSkip, int &demandSuit); //Function #5 Prototype  
 	int chooseComputerCard(int hand[], int handSize, int topCard, int demandSuit, int pendingDraw, bool pendingSkip); //Function #7 Prototype
+	int chooseComputerSuit(int hand[], int handSize);  //Function #8 Prototype
 	
 	// main() starts from here ;
 int main()
@@ -107,7 +115,7 @@ int main()
 		{
 			return -1;
 		}
-		deckSize -= 1;
+		deckSize -= 1;                                //Size after drawing a card
 		return deck[deckSize];	
 	}
 	
@@ -124,7 +132,7 @@ int main()
 			{
 				return card_v == ACE;
 			}
-			else if(top_v == TWO)
+			else
 			{
 				return card_v == TWO;
 			}
@@ -140,7 +148,7 @@ int main()
 		return (card == SEVEN_OF_HEARTS || card_v == JACK || card_s == top_s || card_v == top_v);
 	}
 	
-	               //Function # 8 ; chooseComputerSuit
+	            //Function # 8 ; chooseComputerSuit
 	int chooseComputerSuit(int hand[], int handSize)
 	{
 		int suitsCardCount[4] = {0, 0, 0, 0};
@@ -154,7 +162,7 @@ int main()
 			}
 		}
 		int chosenSuit = 0;
-		int max = suitsCardCount[SPADES];
+		int max = suitsCardCount[0];
 		for(s=1 ; s<4 ; s++)
 		{
 			if(suitsCardCount[s] > max)
