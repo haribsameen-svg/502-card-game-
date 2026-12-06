@@ -5,6 +5,8 @@
 #include <fstream>    
 #include <windows.h>  
 #include <cstdlib>    
+#include <ctime>
+#include <cmath>
 using namespace std;
 
 // ===================== 2. GLOBAL CONSTANTS =====================
@@ -24,7 +26,7 @@ const int DRAW = 0; // 0 = draw / accept a penalty or skip
 const int BLACK = 0, WHITE = 7, GREY = 8, LIGHT_GREEN = 10, LIGHT_RED = 12;
 const int BLUE = 9, CYAN = 11, MAGENTA = 13, YELLOW = 14, BRIGHT_WHITE = 15;
 
-// ===================== 3. COMMON FUNCTIONS (given by sir) =====================
+// ===================== 3. COMMON FUNCTIONS =====================
 // Change the text and background colour of the console
 // Set the console text and background colors using Windows color numbers 0-15.
 void setColor(int textColor, int bgColor) {
@@ -47,14 +49,17 @@ int getValue(int card) {
 
 
 // ===================== 4. PROTOTYPES =====================
-// --- My helper functions ---
+
+// --- Student 2 helper functions ---
 bool checkName(string name);
 string suitName(int suit);
+
+//Common helper functions 
 void printPadding(int card);
 void printSuit(int card);
 void printValue(int card);
 
-// --- Student 2 functions (copy exactly from Section 6) ---
+// --- Student 2 functions ---
 int readChoice(int low, int high);
 void showInstructions();
 void setupPlayers(string names[], int colors[], bool isComputer[], bool vsComputer);
@@ -64,19 +69,19 @@ void printHand(int hand[], int handSize, bool legal[]);
 void showLeaderboard();
 void saveWinner(string winnerName, int winnerScore);
 
-// ===================== 5. MAIN (for testing only) =====================
+
+// ===================== MAIN =====================
+
 int main() {
-
-
-
     
+
     return 0;
 }
-// ===================== COMMON FUNCTIONS =====================
 
 
-// ===================== 6. MY FUNCTIONS =====================
-// ---------- Helpers ----------
+
+// ===================== FUNCTIONS =====================
+// ---------- Student 2 Helpers ----------
 bool checkName(string name){
 bool isname = 0;
 for(int i=0;  i<name.length(); i++){
@@ -101,10 +106,15 @@ else if(suit == HEARTS){
 else if(suit == DIAMONDS){
     return "Diamond";
 }
-else{
+else if(suit == CLUBS){
     return "Club";
 }
+else{
+    return "Unknown";
 }
+}
+
+// ---------- Common Helpers ----------
 
 void printValue(int card) {
     int value = getValue(card);
@@ -141,6 +151,7 @@ void printPadding(int card) {
         cout << "  |";
 }
 
+
 // ---------- Student 2 functions ----------
 //1st readChoice
 int readChoice(int low, int high)
@@ -170,7 +181,7 @@ int readChoice(int low, int high)
                 numChoice = choice[0] - '0';
             }
             else if(choice.length() == 2){
-                int ones;
+                int ones = 0;
                 ones = static_cast<int>(choice[1]);
                 int one_ch = ones - '0';
                 numChoice = choice[0] - '0';
@@ -240,11 +251,10 @@ cout<<"(Press Enter to return to the Main Menu...)";
 string enter;
 getline(cin, enter);
 }
+
 //3rd setupPlayers
 void setupPlayers(string names[], int colors[], bool isComputer[], bool vsComputer) {
-    //{9, 11, 13, 14};
     int colorValues[4] = {BLUE, CYAN, MAGENTA, YELLOW};
-    string colorNames[4] = {"Blue", "Cyan", "Magenta", "Yellow"};
     for(int i = 0; i<PLAYERS; i++){
         if(vsComputer == 1 && i == 1){
             names[1] = "Computer";
@@ -378,9 +388,9 @@ for(int i=0; i<PLAYERS; i++){
 }
 cout<<setfill('-')<<setw(50)<<"-"<<setfill(' ')<<endl;
 }
+
 //5th showTopCard
 void showTopCard(int topCard, int deckSize, int pendingDraw, bool pendingSkip, int demandSuit) {
-    // your code
     cout<<"Draw pile: "<<deckSize<<" cards"<<setw(8)<<" "<<"Top card:"<<endl;
     cout<<setw(32)<<" "<<"+-----+"<<endl;
     cout<<setw(32)<<" "<<"| ";
@@ -456,6 +466,7 @@ for(int i=start; i<end; i++){
 } 
    
 }
+
 //7th showLeaderboard
 void showLeaderboard() {
     clearScreen();
@@ -484,6 +495,7 @@ void showLeaderboard() {
 cout<<endl<<"Press Enter to return to the main menu...";
 getline(cin, garbage);
 }
+
 //8th saveWinner
 void saveWinner(string winnerName, int winnerScore) {
     string names[MAX_SCORES + 1];

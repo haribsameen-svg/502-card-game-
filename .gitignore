@@ -1,1 +1,14 @@
-player2.exe
+# compiled programs
+*.exe
+*.out
+a.out
+502game
+*.o
+
+# game data (created when someone wins)
+highscores.txt
+
+# editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db
