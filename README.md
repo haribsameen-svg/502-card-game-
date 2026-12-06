@@ -3,8 +3,7 @@
 A two-player card game for the console, written in C++ for our **Programming Fundamentals** course at **FAST-NUCES Islamabad**.
 Play against a friend on the same computer, or against a computer opponent. Each round, players try to empty their hand. Cards left in your hand count as points, and the first player to reach **502 points loses**.
 
-<!-- Add a screenshot or GIF of the game here:
-![Gameplay](screenshots/gameplay.png) -->
+![Your turn](screenshots/04_your_turn.png)
 
 ---
 
@@ -17,6 +16,26 @@ Play against a friend on the same computer, or against a computer opponent. Each
 - **Safe input:** letters, empty input and out-of-range numbers never crash the game
 - **Leaderboard:** the top 10 lowest winning totals are saved to `highscores.txt`, kept in sorted order
 - **Cross-platform:** runs on Windows and Linux/macOS
+
+---
+
+## 📸 Screenshots
+
+| Main menu | Player setup |
+|---|---|
+| ![Main menu](screenshots/01_main_menu.png) | ![Player setup](screenshots/03_player_setup.png) |
+
+| Jack demand | Penalty (answer with a 2) |
+|---|---|
+| ![Jack demand](screenshots/05_jack_demand.png) | ![Penalty](screenshots/06_penalty.png) |
+
+| Pass screen (Vs Player) | Round over |
+|---|---|
+| ![Pass screen](screenshots/07_pass_screen.png) | ![Round over](screenshots/08_round_over.png) |
+
+| Game over | Leaderboard |
+|---|---|
+| ![Game over](screenshots/09_game_over.png) | ![Leaderboard](screenshots/10_leaderboard.png) |
 
 ---
 
@@ -54,6 +73,7 @@ g++ FinalGame.cpp -o FinalGame
 ```
 502-card-game/
 ├── FinalGame.cpp                ← the game (play this one)
+├── screenshots/                 ← screens from the game
 ├── Submitted/
 │   └── ProjectSubmission.cpp    ← the exact version we submitted
 └── Parts/
